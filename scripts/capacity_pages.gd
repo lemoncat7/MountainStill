@@ -149,7 +149,8 @@ static func _retry(h, nonce: int, fingerprint: String):
 			h._notice("回到衣冠后，仍需亲点分解并确认；不会自动分解。")
 			return
 	if bool(result.get("ok",false)):
-		h._save_loadout();h._notice(str(NAMES.get(kind,"心意"))+"已收入行囊。","loot")
+		var selected:bool=kind=="chapter" and h.InkPages.select_received_equipment(h,result)
+		h._save_loadout();h._notice(str(NAMES.get(kind,"心意"))+"已收入行囊。"+("衣冠页已选中新物，需亲手穿戴。" if selected else ""),"loot")
 		return_origin(h)
 	else:
 		var current: Dictionary=anchor(h);current.reason=str(result.get("reason",""));h.set_meta("capacity_anchor",current)

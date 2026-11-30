@@ -217,7 +217,9 @@ static func build_expedition(h,x:float,y:float):
 	elif bool(chosen.get("reward_pending",false)) and h.state.has_method("claim_chapter_reward"):
 		button(h,"chapter_reward","收下本章首通心意",Rect2(x+225,y+207,379,26),func():
 			var result:Dictionary=h.state.claim_chapter_reward(str(selected_chapter(h).get("id","")))
-			if bool(result.get("ok",false)):h._save_loadout();h._notice("首通心意已收入行囊。","loot");h._refresh_drawer()
+			if bool(result.get("ok",false)):
+				var selected:bool=h.InkPages.select_received_equipment(h,result)
+				h._save_loadout();h._notice("首通心意已收入行囊。"+("衣冠页已选中新物，需亲手穿戴。" if selected else ""),"loot");h._refresh_drawer()
 			else:h.CapacityPages.open(h,"chapter",{"id":str(selected_chapter(h).get("id",""))},str(result.get("reason",""))),"背包满时保留首通奖励；可以稍后领取",true)
 	elif bool(chapter_status(h).get("story_resolved",false)):
 		button(h,"chapter_ending","翻阅归山终章 ↗",Rect2(x+225,y+207,379,26),func():h.set_meta("ink_journal_tab","ending");h._toggle_drawer("practice"),"六章之后，回望这一路；归真后可亲手写下结语",true)

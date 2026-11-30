@@ -653,6 +653,17 @@ static func _draw_technique(h, x:float, y:float, a:float):
 
 const CRAFTS_PER_PAGE := 4
 
+static func select_received_equipment(h,result:Dictionary)->bool:
+	var item=result.get("item")
+	if not item is Dictionary:return false
+	var id:int=int(item.get("id",-1))
+	for i in range(h.state.inventory.size()):
+		var owned:Dictionary=h.state.inventory[i]
+		if int(owned.id)!=id:continue
+		h.selected_item=id;h.selected_slot=str(owned.slot);h.inventory_page=i/3
+		return true
+	return false
+
 static func _craft_selected(h)->Dictionary:
 	var rows:Array=h.state.crafting_rows()
 	var id:String=str(h.get_meta("craft_recipe","refine_stone"))

@@ -1,0 +1,44 @@
+[
+  {
+    "name": "MountainStill-v1.3.45-test.1-Windows-x86_64.zip",
+    "path": "/workspace/v1345-test-local-final/MountainStill-v1.3.45-test.1-Windows-x86_64.zip",
+    "size": 114672456,
+    "sha256": "7ad4e8b2833f853f9df770d9b0323d29f3a0ef529f438adcdef20bac89e84bb6"
+  },
+  {
+    "name": "MountainStill-v1.3.45-test.1-macOS-Universal.zip",
+    "path": "/workspace/v1345-test-local-final/MountainStill-v1.3.45-test.1-macOS-Universal.zip",
+    "size": 141403720,
+    "sha256": "2a12c632452aaa8ff1b92faaddd675d03317f80e61814d6bc8a828d8a906896c"
+  },
+  {
+    "name": "MountainStill-v1.3.45-test.1-Public-Source.zip",
+    "path": "/workspace/v1345-test-local-final/MountainStill-v1.3.45-test.1-Public-Source.zip",
+    "size": 156611608,
+    "sha256": "d7768f889340ca8231902ce5ba95de4b7e17576da7489ac2786be652ee5231f2"
+  },
+  {
+    "name": "MountainStill-windows.pck",
+    "path": "/workspace/v1345-test-local-final/MountainStill-windows.pck",
+    "size": 78539572,
+    "sha256": "d4bbbcf8b9135432e5bea1350415d63df7e19726a97e131ca9fdb48fda2f5b9e"
+  },
+  {
+    "name": "MountainStill-macos.pck",
+    "path": "/workspace/v1345-test-local-final/MountainStill-macos.pck",
+    "size": 78539572,
+    "sha256": "d4bbbcf8b9135432e5bea1350415d63df7e19726a97e131ca9fdb48fda2f5b9e"
+  },
+  {
+    "name": "MountainStill-update.json",
+    "path": "/workspace/v1345-test-local-final/MountainStill-update.json",
+    "size": 579,
+    "sha256": "a2b100a14ec856f04ba24bba56375476e4dc582c1c6a54c8c3960dbf39670a8b"
+  },
+  {
+    "name": "SHA256SUMS.txt",
+    "path": "/workspace/v1345-test-local-final/SHA256SUMS.txt",
+    "size": 616,
+    "sha256": "53548c7b55658503405a68d32157a9a49ca8ecaa259f4227ee63089cd58c497a"
+  }
+]

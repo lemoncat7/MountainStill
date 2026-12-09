@@ -1506,7 +1506,30 @@ func material_count(id: String) -> int:
 
 
 func material_rows() -> Array:
-	return materials.rows()
+	var rows: Array = materials.rows()
+	# Chapter-gated uses must describe what the player can actually make now.
+	# Read the small catalog once; drawing must not create equipment previews.
+	var gated: Dictionary = {}
+	var uses: Dictionary = {}
+	for recipe_id in Materials.RECIPE_ORDER:
+		var recipe: Dictionary = Materials.recipe(String(recipe_id))
+		var stage: String = String(recipe.get("unlock_stage", ""))
+		var inputs: Array = recipe.get("materials", {}).keys()
+		inputs.append_array(recipe.get("alternatives", []))
+		if not stage.is_empty():
+			for material_id in inputs: gated[material_id] = true
+		if not stage.is_empty() and int(stage_clears.get(stage, 0)) <= 0: continue
+		var label: String = String(recipe.name)
+		for output_id in recipe.get("output_materials", {}):
+			label += "→" + String(Materials.material(String(output_id)).name)
+		for material_id in inputs:
+			if not uses.has(material_id): uses[material_id] = []
+			uses[material_id].append(label)
+	for row in rows:
+		# Refinement stones also enhance existing equipment, outside recipes.
+		if gated.has(row.id) and row.id != "refinement_stone":
+			row.description = "百工：" + "、".join(uses.get(row.id, []))
+	return rows
 
 
 func recipes_unlocked_by_chapter(stage_id: String) -> Array:

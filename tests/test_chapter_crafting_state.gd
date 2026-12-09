@@ -11,6 +11,7 @@ func _initialize() -> void:
 	test_conversion_choice()
 	test_migration_and_comparison()
 	test_guides()
+	test_material_uses()
 	print("Chapter crafting state: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
 func check(ok: bool, label: String) -> void:
@@ -101,3 +102,27 @@ func test_guides() -> void:
 		guide.monster_name = "mutated"
 		check(s.chapter_field_guide(id).monster_name != "mutated", "guide data cannot mutate catalog " + id)
 	check(s.chapter_field_guide("missing").is_empty() and resources(s) == before and not s.stage_status().active, "reading guide cannot unlock start or reward")
+
+func test_material_uses() -> void:
+	var s := State.new()
+	var original := Materials.material("river_ore")
+	for stage in ["", "creek_bridge"]:
+		if not stage.is_empty(): s.stage_clears[stage] = 1
+		var before := resources(s)
+		var rows := s.material_rows()
+		for row in rows:
+			if row.id == "river_ore":
+				check("炼化山材→淬炼石" in row.description, "river ore names real available conversion")
+				check(("琢制清竹发簪" in row.description) == not stage.is_empty(), "river pin use follows chapter unlock, even with zero materials")
+			if row.id in ["cloud_feather", "moon_thread"]:
+				check(not "流云扇" in row.description and not "月白云衫" in row.description, "other chapter recipes remain undisclosed")
+			if row.id in ["spirit_jade", "refinement_stone"]:
+				check(row.description == Materials.material(row.id).use, "special conversion and enhancement guidance preserved")
+		check(resources(s) == before, "reading uses preserves resources and RNG")
+		rows[2].description = "changed by caller"
+		check(Materials.material("river_ore") == original, "display rows do not mutate registry")
+	var restored := State.new()
+	restored._restore_and_award(s._snapshot(), restored._offline_result(), false)
+	while restored.inventory.size() < restored.Equipment.CAPACITY: restored.gear.add_item_spec({"template_id":"head_pin","rarity":"common","level":1})
+	for row in restored.material_rows():
+		if row.id == "river_ore": check("琢制清竹发簪" in row.description, "reload and full inventory preserve known uses")

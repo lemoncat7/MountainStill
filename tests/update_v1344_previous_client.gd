@@ -17,7 +17,7 @@ func _run()->void:
  for target in ["windows","macos"]:
   var spec:Dictionary=manifest.packages[target]
   release.assets.append({"name":spec.asset,"state":"uploaded","size":spec.size,"digest":"sha256:"+spec.sha256,"browser_download_url":Policy.REPO+"/releases/download/v1.3.44/"+spec.asset})
- var preview:Dictionary=release.duplicate(true);preview.tag_name="v1.3.45-test.2";preview.prerelease=true
+ var preview:Dictionary=release.duplicate(true);preview.tag_name="v1.3.45-test.3";preview.prerelease=true
  expect(Policy.select_release([preview,release],"1.3.43","stable")==release,"stable excludes newer public prerelease")
  expect(Policy.select_release([preview,release],"1.3.43","testing")==preview,"testing may select explicit preview")
  for channel in ["stable","testing"]:

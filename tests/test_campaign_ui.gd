@@ -137,9 +137,11 @@ func run():
 	scene.state.realm=4;scene.state.herbs=5000;scene.state.dew=2000
 	open_page("alchemy");geometry("Alchemy")
 	for id in ["qi","spring","clarity"]:
+		var recipe_before:String=scene.state.recipe
 		press("recipe_"+id)
-		check(scene.state.recipe==id,"Recipe selection reaches state: "+id)
+		check(scene.state.recipe==recipe_before and Ink._recipe_selected(scene).id==id,"Recipe browsing leaves furnace unchanged: "+id)
 		press("start_brew")
+		check(scene.state.recipe==id,"Explicit brew selects recipe: "+id)
 		check(scene.state.activity=="brew" and not scene.state.auto_advance,"Brew is a deliberate activity")
 		scene.state.step(50);scene._refresh_drawer()
 		check(int(scene.state.pill_stocks[id])>=1,"Selected recipe produces its own pill: "+id)

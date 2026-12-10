@@ -915,7 +915,6 @@ static func build_alchemy(h, x:float, y:float, _r:Rect2):
 		var id:String=str(row.id)
 		_hit(h,"recipe_"+id,str(row.name),Rect2(x,y+72+i*48,201,47),func():
 			h.set_meta("ink_recipe_id",id)
-			if h.state.select_recipe(id): h._save_loadout()
 			h._refresh_drawer(),str(row.description))
 	var row:Dictionary=_recipe_selected(h)
 	var enough:bool=bool(row.get("can_brew",false))
@@ -945,7 +944,7 @@ static func draw_alchemy(h, x:float, y:float, a:float):
 			h.draw_line(Vector2(x-2,yy+6),Vector2(x-2,yy+38),Color(RED,a*.8),2,true)
 		_txt(h,str(row.name),Vector2(x+8,yy+20),17,a,INK if bool(row.unlocked) else FADED,true)
 		_txt(h,"藏丹 %d 枚"%int(row.count) if bool(row.unlocked) else h.state.REALM_NAMES[int(row.get("unlock_realm",0))]+"解锁",Vector2(x+8,yy+38),10,a,FADED)
-		if bool(row.selected): _seal(h,"方",Vector2(x+164,yy+10),a,23)
+		if bool(row.selected): _seal(h,"炉" if h.state.activity=="brew" else "方",Vector2(x+164,yy+10),a,23)
 		_rule(h,Vector2(x+7,yy+47),Vector2(x+197,yy+47),a*.6)
 	var buffs:Array=h.state.buff_rows()
 	for i in range(mini(buffs.size(),2)):
@@ -957,10 +956,18 @@ static func draw_alchemy(h, x:float, y:float, a:float):
 	_wrap(h,str(selected.get("description","")),Vector2(x+234,y+130),363,11,a,FADED,2)
 	_txt(h,"药 引",Vector2(x+234,y+177),12,a,INK,true)
 	_txt(h,"灵草 %d / %d · 灵露 %d / %d"%[h.state.herbs,int(selected.get("herbs",0)),h.state.dew,int(selected.get("dew",0))],Vector2(x+291,y+177),11,a,JADE if bool(selected.get("can_brew",false)) else RED)
-	var brewing:bool=h.state.activity=="brew" and str(h.state.recipe)==str(selected.get("id",""))
+	var brewing:bool=h.state.activity=="brew"
+	var active:Dictionary=selected
+	if brewing:
+		for row in rows:
+			if str(row.id)==str(h.state.recipe):active=row;break
 	var progress:float=float(h.state.activity_progress) if brewing else 0.0
 	var seconds:float=float(selected.get("seconds",20))
-	_txt(h,"温火慢煨 · "+_duration(seconds*(1.0-progress)) if brewing and bool(selected.get("can_brew",false)) else "每炉一丹 · 温养 "+_duration(seconds),Vector2(x+234,y+205),10,a,FADED)
+	var status:String="每炉一丹 · 温养 "+_duration(seconds)
+	if brewing:
+		status="炉内 · "+str(active.get("name","丹方"))+" · "
+		status+=("尚需 "+_duration(float(active.get("seconds",20))*(1.0-progress))) if bool(active.get("can_brew",false)) else "待材料或丹囊空位"
+	_txt(h,status,Vector2(x+234,y+205),10,a,FADED)
 	_meter(h,Rect2(x+234,y+219,369,0),progress,a)
 
 static func _herb(h, origin:Vector2, scale:float, a:float):

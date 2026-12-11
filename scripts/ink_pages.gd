@@ -288,6 +288,17 @@ static func _draw_equipment(h, x:float, y:float, a:float):
 		var quote:Dictionary=h.state.enhancement_quote(h.selected_item,str(h.get_meta("enhancement_method","herbs")))
 		_center(h,_ellipsis(_cost_text(quote.get("costs",[]))+"  ↔ 切换",176,9),Rect2(x+388,y+222,180,13),9,a,JADE if bool(quote.get("can_enhance",false)) else FADED)
 
+static func _stage_control_signature(status:Dictionary) -> String:
+	# Live resources and search progress are painted each frame. Keep all
+	# discrete transitions (including search_ready and reward/identity data)
+	# without replacing focused controls for each timer tick.
+	var controls:Dictionary=status.duplicate(true)
+	controls.erase("battle_resources")
+	if controls.get("corpse") is Dictionary:
+		controls.corpse.erase("search_seconds")
+		controls.corpse.erase("search_progress")
+	return str(controls)
+
 static func state_signature(h) -> String:
 	# Progress is painted every frame; only control availability rebuilds paper.
 	var status:Dictionary = h.state.journey_status()
@@ -302,7 +313,8 @@ static func state_signature(h) -> String:
 	result += str(status.get("active",false))+str(status.get("completed",0))+str(status.get("repeat",false))
 	result += str(h.state.gear.equipped)+str(h.state.buff_rows().size())+str(h.state.materials.inventory)
 	if h.state.has_method("chapter_status"):result+=str(h.state.chapter_status())
-	result += str(h.state.stage_status())+str(h.state.opportunity_status())+str(h.state.meridian_rows())+str(h.encounter_active)+str(_live_loadout_locked(h))
+	result += _stage_control_signature(h.state.stage_status())+str(h.state.opportunity_status())+str(h.state.meridian_rows())+str(h.encounter_active)+str(_live_loadout_locked(h))
+	result += str(h.paused)+str(h._can_retreat_encounter())
 	for buff in h.state.buff_rows(): result += str(float(buff.seconds)>=3600.0-.000001)
 	for item in h.state.gear.inventory: result += "/%d+%d"%[int(item.id),int(item.get("enhancement",0))]
 	for quest in h.state.quest_rows(): result += str(quest.ready)+str(quest.claimed)+str(quest.unlocked)

@@ -12,11 +12,11 @@ func _run()->void:
  var folder:=args[0];var platform:=args[1]
  expect(Store.BUILTIN_VERSION=="1.3.44","actual previous-client bootstrap")
  var manifest=JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("MountainStill-update.json")))
- expect(manifest.version=="1.3.45-test.3","actual candidate manifest")
- var release={"tag_name":"v1.3.45-test.3","draft":false,"prerelease":true,"assets":[]}
+ expect(manifest.version=="1.3.45-test.4","actual candidate manifest")
+ var release={"tag_name":"v1.3.45-test.4","draft":false,"prerelease":true,"assets":[]}
  for target in ["windows","macos"]:
   var spec:Dictionary=manifest.packages[target]
-  release.assets.append({"name":spec.asset,"state":"uploaded","size":spec.size,"digest":"sha256:"+spec.sha256,"browser_download_url":Policy.REPO+"/releases/download/v1.3.45-test.3/"+spec.asset})
+  release.assets.append({"name":spec.asset,"state":"uploaded","size":spec.size,"digest":"sha256:"+spec.sha256,"browser_download_url":Policy.REPO+"/releases/download/v1.3.45-test.4/"+spec.asset})
  expect(Policy.select_release([release],"1.3.44","stable").is_empty(),"stable excludes actual public test candidate")
  expect(Policy.select_release([release],"1.3.44","testing")==release,"explicit testing selects candidate")
  var draft:Dictionary=release.duplicate(true);draft.draft=true
@@ -37,7 +37,7 @@ func _run()->void:
  var boot:=Bootstrap.new();boot.store=store;root.add_child(boot)
  for i in range(120):await process_frame
  expect(root.get_meta("update_gameplay_ready",false),"actual new gameplay ready")
- expect(store.current_version()=="1.3.45-test.3" and store.error.is_empty(),"new version active")
+ expect(store.current_version()=="1.3.45-test.4" and store.error.is_empty(),"new version active")
  expect(not FileAccess.file_exists("user://updates/booting.json"),"health committed")
  print("PREVIOUS_CLIENT_V1345_PASS ",platform," checks=",checks)
  quit()

@@ -199,7 +199,7 @@ func run():
 	check(not scene.encounter_active and bool(scene.state.stage_status().paused) and int(scene.state.stage_status().run_id)==run_id,"Reload remains at home with same unpaid continuation token")
 	check(item in scene.state.gear.equipped.values() and scene.state.equipped_heart=="breath","Reload preserves explicitly equipped starter and heart")
 	Journey.navigate(scene,"route","bamboo_pass");await settle(.8)
-	check(scene.buttons.depart_stage.text=="继续此程","Reload exposes concrete manual continuation")
+	check(scene.buttons.depart_stage.text=="出发 · 第 1 位守灵","Reload exposes concrete manual continuation")
 	await capture("saved-manual-continuation")
 	await click("depart_stage")
 	check(scene.encounter_active and int(scene.state.stage_status().run_id)==run_id,"Continuation pointer resumes same run exactly once")

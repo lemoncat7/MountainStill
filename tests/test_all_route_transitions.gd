@@ -226,7 +226,7 @@ func test_route_and_interrupted_boss(route: String) -> void:
 	advance(30.0)
 	check(not scene.encounter_active and scene.world_route.is_empty() and loot_snapshot() == earned, "Interrupted boss waits at home for explicit resume")
 	open_routes()
-	check(scene.buttons.depart_stage.text == "继续此程", "Book clearly offers checkpoint resume")
+	check(scene.buttons.depart_stage.text == "出发 · 第 3 位守灵", "Book clearly offers checkpoint resume")
 	click("depart_stage")
 	if not until(func(): return scene.encounter_phase == "fight" and scene.route_boss, 20.0, "Explicit resume reaches only the uncleared boss"):
 		return

@@ -126,7 +126,7 @@ func test_pending_and_run_priority():
 	scene.state.stage_run.failed=false
 	check(objective("bamboo_pass")=="上次停在 · 听泉桥 · 已过 2 / 3 敌","ordinary pause shows retained route")
 	ui_matches("bamboo_pass")
-	check(scene.buttons.depart_stage.text=="回到未完之程","paused objective agrees with explicit return button")
+	check(scene.buttons.depart_stage.text=="查看原程 · 不出发","paused objective agrees with explicit return button")
 	# A legal retained old choice outlives its cancelled route and takes the
 	# same priority as build_expedition's response button, even over rewards.
 	fresh();scene.state.realm=1;clear_through(1,false)

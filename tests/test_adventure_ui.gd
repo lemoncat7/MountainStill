@@ -226,7 +226,7 @@ func _test_midroute_choice_reload_and_once() -> void:
 	advance(60.0)
 	check(not scene.encounter_active and scene.world_route.is_empty() and scene.state.total_victories == 2, "Loaded host remains home until explicit resume")
 	open_routes()
-	check(scene.buttons.depart_stage.text == "继续此程", "Route book offers explicit checkpoint resume")
+	check(scene.buttons.depart_stage.text == "出发 · 回应机缘", "Route book offers explicit checkpoint resume")
 	press("depart_stage")
 	if not until(func(): return scene.encounter_phase == "opportunity", 8.0, "Resume portal restores waiting landmark before boss"):
 		return

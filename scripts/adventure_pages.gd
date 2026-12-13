@@ -82,6 +82,15 @@ static func _chapter_objective(h,chosen:Dictionary,status:Dictionary) -> String:
 		return "后续目标 · "+str(chapter_status(h).get("next_objective","这段山路已写入归途，可随心重游。"))
 	return "本章目标 · 走过两场交锋，击退守关者。"
 
+static func _resume_action(status:Dictionary) -> Dictionary:
+	# Describe the saved checkpoint, without advancing or resolving it.
+	if bool(status.get("corpse_pending",false)):
+		return {"label":"出发 · 继续搜寻","next":"继续搜取已击退守灵的遗物，保留原搜寻进度。"}
+	if bool(status.get("opportunity_pending",false)):
+		return {"label":"出发 · 回应机缘","next":"回到待回应的机缘，仍由你亲手择取。"}
+	var enemy:Dictionary=status.get("next_monster",{})
+	return {"label":"出发 · 第 %d 位守灵"%(int(status.get("kills",0))+1),"next":"续行将面对：%s。"%str(enemy.get("name","下一位守灵"))}
+
 static func _depart(h,expected_run_id:int=-1):
 	# Read fresh state at click time: stale controls never overwrite a checkpoint.
 	if h.practice_session!=null or h.closing or h.get_meta("update_transaction",false):return
@@ -182,8 +191,10 @@ static func build_expedition(h,x:float,y:float):
 	if h.encounter_active:
 		label="归山暂歇";hint="归山调息，已过路段与收获都保留。暂停时也可归山，不会恢复修行或交锋。下一次亲点继续，从尚未击退的敌人开始，恢复气血。"
 	elif bool(status.get("paused",false)):
-		label="继续此程" if str(chosen.get("id",""))==str(status.get("id","")) else "回到未完之程"
-		hint="已通过 %d / %d 敌，回到「%s」继续；已获奖励不会重复发放。"%[int(status.get("kills",0)),int(status.get("total",3)),str(status.get("name","山路"))]
+		var action:Dictionary=_resume_action(status)
+		var original:bool=str(chosen.get("id",""))==str(status.get("id",""))
+		label=str(action.label) if original else "查看原程 · 不出发"
+		hint=("亲点后出发，"+str(action.next) if original else "只翻到「%s」，不会出发；查看后再亲点出发。"%str(status.get("name","山路")))+"\n已通过 %d / %d 敌；已获奖励不会重复发放。"%[int(status.get("kills",0)),int(status.get("total",3))]
 	elif not bool(chosen.get("unlocked",false)):
 		label="尚待机缘";hint=_chapter_gate(h,chosen)
 	var retreat_run_id:int=h.encounter_run_id if h.encounter_active else -1
@@ -282,7 +293,9 @@ static func draw_expedition(h,x:float,y:float,a:float):
 	var reward:String=str(chosen.get("first_clear_reward_text","每敌有物资；木箱 12% · 装备 3% 独立判定")).replace("灵气","功德" if h.state.realm==h.state.MAX_REALM else "灵气")
 	wrapped(h,("首通已收 · " if bool(chosen.get("first_clear_claimed",false)) else "首通心意 · ")+reward,Vector2(x+230,y+186),371,10,a,FADED,2)
 	if opportunity.is_empty() and not _can_abandon_for_chapter(h,chosen,status) and not bool(chosen.get("reward_pending",false)) and not bool(campaign.get("story_resolved",false)):
-		wrapped(h,"机缘会等你 · 败退可续程 · 每章手动出发" if bool(chosen.get("unlocked",false)) else "静修提升境界，前章通关后便可继续。",Vector2(x+230,y+221),371,10,a,FADED,1)
+		var guidance:String="机缘会等你 · 败退可续程 · 每章手动出发" if bool(chosen.get("unlocked",false)) else "静修提升境界，前章通关后便可继续。"
+		if bool(status.get("paused",false)):guidance=str(_resume_action(status).next)
+		wrapped(h,guidance,Vector2(x+230,y+221),371,10,a,FADED,1)
 
 static func _meridian_branch(h) -> String:
 	var id:String=str(h.get_meta("meridian_branch","central"))

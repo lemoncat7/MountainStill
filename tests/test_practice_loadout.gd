@@ -30,8 +30,12 @@ func _initialize() -> void:
 	check(state_snapshot(s) == before, "capture leaves formal state and RNG untouched")
 	var identical := Loadout.comparison(snapshot, snapshot.duplicate(true))
 	check("相同" in identical, "identical comparison explained")
-	check("未记录" in Loadout.comparison(snapshot, {}), "missing previous snapshot never claims identical")
+	check("相同" not in Loadout.comparison(snapshot, {}), "missing previous snapshot never claims identical")
+	check(Loadout.comparison(snapshot, {}) == "本次搭配已记录 · 再试同敌可对照", "first recorded trial explains next manual comparison")
+	check("未记录" in Loadout.comparison({}, {}), "missing current remains unrecorded")
+	check("未记录" in Loadout.comparison({}, snapshot), "valid previous cannot hide missing current")
 	for incomplete in [{"version": 1}, {"version": 1, "combat_inputs": {}}, {"version": 2, "combat_inputs": {"hero": {}}, "equipment": {}}, {"version": 1, "combat_inputs": {"hero": {}}, "equipment": {}}, {"version": 1, "realm": 0, "combat_inputs": {"hero": {}, "enemy": {}, "technique": "mist", "style": "unarmed", "seed": 17}, "equipment": {}}]:
+		check("未记录" in Loadout.comparison(incomplete, {}), "invalid current never claims recorded with empty previous")
 		check("未记录" in Loadout.comparison(snapshot, incomplete), "incomplete or future-version baseline is unrecorded")
 		check(Loadout.rows(incomplete).is_empty(), "incomplete or future baseline has no fabricated rows")
 	var rows: Array = Loadout.rows(snapshot)

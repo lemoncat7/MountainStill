@@ -31,6 +31,7 @@ static func valid(snapshot: Dictionary) -> bool:
 	return true
 
 static func comparison(current: Dictionary, previous: Dictionary) -> String:
+	if valid(current) and previous.is_empty(): return "本次搭配已记录 · 再试同敌可对照"
 	if not valid(current) or not valid(previous): return "搭配未记录，无法核对上次出战条件。"
 	var same: bool = current.combat_inputs == previous.combat_inputs and current.equipment == previous.equipment and current.get("realm") == previous.get("realm")
 	if same: return "出战记录相同 · 可观察同搭配重试"

@@ -168,6 +168,20 @@ static func _open_chapter_enemies(h,id:String,generation:int):
 	if str(selected_chapter(h).get("id",""))!=id:return
 	h.InkPages.CombatInsight.open_chapter(h,id)
 
+static func _needs_realm_link(h,chosen:Dictionary,status:Dictionary) -> bool:
+	if bool(chosen.get("unlocked",false)):return false
+	if h.encounter_active or bool(status.get("active",false)) or bool(status.get("paused",false)):return false
+	if h.state.realm>=int(chosen.get("unlock_realm",0)):return false
+	var prerequisite:String=str(chosen.get("prerequisite",""))
+	return prerequisite.is_empty() or int(h.state.stage_clears.get(prerequisite,0))>0
+
+static func _open_realm_link(h,id:String,generation:int):
+	if h.drawer_name!="wardrobe" or h.wardrobe_tab!="expedition" or h.drawer_generation!=generation:return
+	if h.practice_session!=null or h.closing or h.get_meta("update_transaction",false):return
+	var chosen:Dictionary=selected_chapter(h)
+	if str(chosen.get("id",""))!=id or not _needs_realm_link(h,chosen,h.state.stage_status()):return
+	h.set_meta("ink_journal_tab","practice");h._toggle_drawer("practice")
+
 static func build_expedition(h,x:float,y:float):
 	var status:Dictionary=h.state.stage_status()
 	var rows:Array=h.state.stage_rows()
@@ -202,7 +216,12 @@ static func build_expedition(h,x:float,y:float):
 	depart.disabled=not h._can_retreat_encounter() if h.encounter_active else (h.paused or (not bool(status.get("paused",false)) and not bool(chosen.get("unlocked",false))))
 	if h.InkPages.CraftSupply.has_return(h):h.InkPages.CraftSupply.build_return(h,Rect2(x+225,y+240,119,27))
 	else:button(h,"expedition_gear","整理衣冠 ↗",Rect2(x+225,y+240,119,27),func():h.wardrobe_tab="equipment";h._refresh_drawer(),"穿上已拥有的装备，或用草露淬炼旧物")
-	button(h,"expedition_meridian","疏通经脉 ↗",Rect2(x+354,y+240,119,27),func():h.wardrobe_tab="meridian";h._refresh_drawer(),"有限的永久成长；经脉不阻挡境界突破")
+	if _needs_realm_link(h,chosen,status):
+		var realm_chapter:String=str(chosen.id)
+		var realm_generation:int=h.drawer_generation
+		button(h,"expedition_realm","修行突破 ↗",Rect2(x+354,y+240,119,27),func():_open_realm_link(h,realm_chapter,realm_generation),"查看下一境所需灵气与灵草；仅翻页，不自动突破或出发。\n返回衣冠中的历练，仍可查看这一章。")
+	else:
+		button(h,"expedition_meridian","疏通经脉 ↗",Rect2(x+354,y+240,119,27),func():h.wardrobe_tab="meridian";h._refresh_drawer(),"有限的永久成长；经脉不阻挡境界突破")
 	button(h,"expedition_chest","木箱 · %d"%h.state.chest_count,Rect2(x+483,y+240,121,27),h._open_treasure,"启封现有木箱；不会自动穿戴",true).disabled=h.state.chest_count<=0
 	var opportunity:Dictionary=h.state.opportunity_status()
 	var guide:Dictionary=_chapter_guide(h,chosen)

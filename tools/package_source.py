@@ -41,6 +41,7 @@ SCRIPTS += ["scripts/character_sidewalk.gd", "scripts/duel_timeline.gd", "script
 # Runtime helpers (motion, per-pose body registration, etc.) are first-class source.
 SCRIPTS += [str(path.relative_to(ROOT)) for path in sorted((ROOT / "scripts").rglob("*")) if path.suffix in (".gd", ".gdshader")]
 TESTS += [str(path.relative_to(ROOT)) for path in sorted((ROOT / "tests").rglob("*.gd"))]
+TESTS += [str(path.relative_to(ROOT)) for path in sorted((ROOT / "tests").rglob("*.py"))]
 TESTS += ["tests/provider_lifecycle_driver_test.py"]
 # Reproducible continuous-capture helpers are source, never captured media or saves.
 TESTS += [str(path.relative_to(ROOT)) for path in sorted((ROOT / "tests/capture_tools").rglob("*")) if path.is_file() and path.suffix in (".py", ".sh", ".md")]
@@ -54,6 +55,7 @@ TESTS += ["tests/windows_fallback_launcher_test.py"]
 TESTS += ["tests/fixtures/whiff_feedback_replays.json"]
 TOOLS += ["tools/Start-OpenGL.cmd", "tools/release_file_policy.py", "tools/verify_export_dependencies.py", "tools/package_updater_delivery.py", "tools/build_update_pack.gd", "tools/build_updater_release.sh", "tools/write_update_manifest.py", "tools/verify_updater_artifacts.py"]
 TOOLS += ["tools/verify_native_compatibility_assets.py"]
+TOOLS += ["tools/verify_source_archive.py"]
 TESTS += [str(path.relative_to(ROOT)) for path in sorted((ROOT / "tests").glob("*")) if path.suffix == ".py" and path.name.startswith(("update_", "bootstrap_"))]
 
 parser = argparse.ArgumentParser(description=__doc__)

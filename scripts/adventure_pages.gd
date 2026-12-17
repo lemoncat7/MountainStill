@@ -263,7 +263,7 @@ static func build_expedition(h,x:float,y:float):
 				if bool(result.get("ok",false)):
 					h._save_loadout();h._notice(str(result.get("name","这一段山缘"))+" · "+h.InkPages._reward_text(result.get("rewards",{})).replace("灵气",str(opportunity.get("energy_name","灵气"))),"loot");h.set_meta("expedition_view","route");h._refresh_drawer()
 					if h.encounter_phase=="opportunity":h._close_drawer()
-				elif str(result.get("reason",""))=="resource_full":h.CapacityPages.open(h,"opportunity",{"id":id,"run_id":int(opportunity.get("run_id",-1)),"stage_id":str(opportunity.get("stage_id",""))},"resource_full"),str(choice.get("description",""))+" · "+h.InkPages._reward_text(choice.get("rewards",{})).replace("灵气",str(opportunity.get("energy_name","灵气"))),true)
+				elif str(result.get("reason",""))=="resource_full":h.CapacityPages.open(h,"opportunity",{"id":id,"run_id":int(opportunity.get("run_id",-1)),"stage_id":str(opportunity.get("stage_id",""))},"resource_full"),"本次只能择一；领取一项后，另一项不再保留。\n"+str(choice.get("description",""))+" · "+h.InkPages._reward_text(choice.get("rewards",{})).replace("灵气",str(opportunity.get("energy_name","灵气"))),true)
 		if is_instance_valid(h.buttons.get("expedition_opportunity")):h.buttons.expedition_opportunity.visible=false
 
 static func draw_expedition(h,x:float,y:float,a:float):
@@ -289,7 +289,7 @@ static func draw_expedition(h,x:float,y:float,a:float):
 	if str(h.get_meta("expedition_view","route"))=="opportunity" and not opportunity.is_empty():
 		txt(h,str(opportunity.get("title",opportunity.get("name","山间机缘"))),Vector2(x+230,y+85),22,a)
 		wrapped(h,str(opportunity.get("text",opportunity.get("description",""))),Vector2(x+230,y+109),366,11,a,FADED,2)
-		txt(h,"此缘常留 · 何时回应都不迟",Vector2(x+232,y+230),10,a,FADED)
+		txt(h,"择一领取 · 领取后另一项不保留；未选可返回",Vector2(x+232,y+230),10,a,FADED)
 		return
 	var chapter:int=int(chosen.get("chapter",rows.find(chosen)+1))
 	if str(h.get_meta("expedition_view","route"))=="guide":

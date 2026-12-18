@@ -10,9 +10,9 @@ func check(value: bool, label: String) -> void:
 		failures += 1
 		push_error(label)
 func _init() -> void:
-	check(Store.BUILTIN_VERSION == "1.3.45-test.8", "test installed bootstrap version")
-	check(Service.CURRENT_VERSION == "1.3.45-test.8", "test updater version")
-	check(ProjectSettings.get_setting("application/config/version") == "1.3.45-test.8", "test project version")
+	check(Store.BUILTIN_VERSION == "1.3.45", "stable installed bootstrap version")
+	check(Service.CURRENT_VERSION == "1.3.45", "stable updater version")
+	check(ProjectSettings.get_setting("application/config/version") == "1.3.45", "stable project version")
 	var stable := {"tag_name":"v1.3.44", "draft":false, "prerelease":false}
 	var candidate := {"tag_name":"v1.3.45-test.8", "draft":false, "prerelease":true}
 	var future_stable := {"tag_name":"v1.3.45", "draft":false, "prerelease":false}
@@ -22,6 +22,8 @@ func _init() -> void:
 	for channel in ["stable", "testing"]:
 		check(Policy.select_release([candidate, stable], "1.3.45-test.8", channel).is_empty(), "candidate cannot downgrade/reinstall: " + channel)
 		check(Policy.select_release([future_stable, candidate, stable], "1.3.45-test.8", channel) == future_stable, "candidate upgrades to future stable: " + channel)
+		check(Policy.select_release([future_stable, candidate, stable], "1.3.44", channel) == future_stable, "44 selects final even with test8 listed: " + channel)
+		check(Policy.select_release([future_stable, candidate, stable], "1.3.45", channel).is_empty(), "final cannot reinstall or downgrade: " + channel)
 	var mislabeled := candidate.duplicate();mislabeled.prerelease=false
 	check(Policy.select_release([mislabeled], "1.3.44", "stable").is_empty(), "test suffix remains excluded if API flag is wrong")
 	var draft := candidate.duplicate();draft.draft=true

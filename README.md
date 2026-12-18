@@ -1,3 +1,9 @@
+# 山隐 v1.3.45 · 成长与操作体验正式收口
+
+整合近期的延后领奖装备定位、素材用途提示、炼丹浏览保护、书页控件稳定、归山续程说明、试招配装提示、境界导航和机缘择一提示。保留主动领取与换装、既有战斗数值、美术和存档兼容。
+
+首次安装请用 [GitHub Latest](https://github.com/lemoncat7/MountainStill/releases/latest) 的 Windows / macOS 完整包；已有安装从「山 → 版本更新」手动检查、下载并确认重启。正式与测试频道均可从 test.8 升至正式45。当前发布状态以 Latest 为准，验证范围、已有问题与原生验收边界见[正式版收口说明](docs/V1345_RELEASE_QA.md)。
+
 # 山隐 v1.3.44 · 落空不打断上一条反馈
 
 后续连击落空时，上一条命中、破势或受击提示按原剩余寿命自然消退，不再被直接清空；不续时、不为落空生成新提示，真实新接触仍照常更新。战斗事件、伤害和时序不变。安装与更新仍使用下文入口；最终发布状态以 [GitHub Latest](https://github.com/lemoncat7/MountainStill/releases/latest) 为准，验证边界见[本版说明](docs/WHIFF-FEEDBACK-v1.3.44.md)。

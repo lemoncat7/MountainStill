@@ -1,0 +1,20 @@
+{
+  "windows": {
+    "archive": "MountainStill-v1.3.45-Windows-x86_64.zip",
+    "member": "MountainStill/MountainStill.exe",
+    "sha256": "db0cca248e1d872045daeea83931b66cd5c47d9e28aeb756203dc33affbeb0cf"
+  },
+  "windows-update": {
+    "file": "MountainStill-windows.pck",
+    "sha256": "eccaebf57c42a0cb5ef793b2b89c8729c370e0557cee5e629a38ac022c5ab5d5"
+  },
+  "macos": {
+    "archive": "MountainStill-v1.3.45-macOS-Universal.zip",
+    "member": "\u5c71\u9690 \u00b7 Mountain Still.app/Contents/Resources/\u5c71\u9690 \u00b7 Mountain Still.pck",
+    "sha256": "6a95815a55635ad96427f7f882455f036e95f0518849831fe52d1a301ebbf05a"
+  },
+  "macos-update": {
+    "file": "MountainStill-macos.pck",
+    "sha256": "eccaebf57c42a0cb5ef793b2b89c8729c370e0557cee5e629a38ac022c5ab5d5"
+  }
+}

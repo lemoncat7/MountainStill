@@ -39,7 +39,7 @@ func open_panel():
  get_tree().root.get_texture().get_image().save_png(case_dir+"/panel-%d.png"%phase)
 func finish():
  write_json(case_dir+"/phase-%d.json"%phase,{"phase":phase,"version":boot.store.current_version(),"builtin":boot.store.BUILTIN_VERSION,"snapshot":snap(),"checks":checks,"pid":OS.get_process_id()})
- game.update_panel.hide() if is_instance_valid(game.update_panel) else null
+ if is_instance_valid(game.update_panel):game.update_panel.hide()
  if not game.drawer_name.is_empty():await tap(KEY_ESCAPE)
  await tap(KEY_M);send_exit(game.buttons.quit)
 func _ready():run.call_deferred()

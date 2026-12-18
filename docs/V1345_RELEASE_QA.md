@@ -63,7 +63,7 @@ exit-resource diagnostic, but retains `passed=false` and a separate receipt;
 it never turns that diagnostic into a passed test. Default strict runs stop.
 `QA_MODES` and `QA_PLATFORMS` select explicit cases and are recorded in results.
 The default modes include old44, full test8, an old44 launcher with test8 mounted,
-fresh full final package, corrupt download and failed-start recovery. The mounted
+fresh full final package with a progress save, empty-data new installation, corrupt download and failed-start recovery. The mounted
 prior-test8 pointer is a fixture unless its preparation is separately witnessed.
 
 ## Measured exit diagnostic retained
@@ -77,3 +77,7 @@ check. The root cause and native audio impact are not established; it is not fix
 The diagnostic collector accepts no extra object, reference, resource or error;
 its negative tests preserve strict failure by default. This does not relabel the
 exit diagnostic as a pass.
+
+Parent teardown output can interleave with the restarted child banner. Diagnostic
+blocks are therefore bounded by ObjectDB warning starts, with exact object and
+resource counts; shared-log PID attribution is deliberately left unknown.

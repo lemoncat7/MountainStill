@@ -16,7 +16,7 @@ class ExitDiagnostics(unittest.TestCase):
  def test_strict_still_fails(self):
   with self.assertRaises(ValueError):classify(S)
  def test_record_not_pass(self):
-  d=classify(S,collect_known=True);self.assertFalse(d[0]['strict_teardown_pass']);self.assertEqual(d[0]['pid'],42)
+  d=classify(S,collect_known=True);self.assertFalse(d[0]['strict_teardown_pass']);self.assertIsNone(d[0]['pid'])
  def test_additional_same_type_fails(self):
   with self.assertRaises(ValueError):classify(S+'Leaked instance: AudioStreamWAV:789 - Reference count: 1\n',collect_known=True)
  def test_reference_count_change_fails(self):
@@ -25,5 +25,10 @@ class ExitDiagnostics(unittest.TestCase):
   with self.assertRaises(ValueError):classify(S.replace('music.wav','equip.wav'),collect_known=True)
  def test_unrelated_audio_error_fails(self):
   with self.assertRaises(ValueError):classify(S+'ERROR: Condition "status < 0" is true.\n',collect_known=True)
- def test_process_boundaries(self):self.assertEqual(len(classify(S+S.replace('pid=42','pid=43'),collect_known=True)),2)
+ def test_interleaved_banner(self):
+  text=S.replace('Leaked instance: AudioStreamPlaybackWAV','Godot Engine v4.6.3\nTextServer: Added interface Dummy\nLeaked instance: AudioStreamPlaybackWAV')
+  self.assertFalse(classify(text,collect_known=True)[0]['strict_teardown_pass'])
+ def test_two_in_one_block_fails(self):
+  with self.assertRaises(ValueError):classify(S+S.replace('WARNING: ObjectDB instances leaked at exit\n',''),collect_known=True)
+ def test_diagnostic_block_counts(self):self.assertEqual(len(classify(S+S.replace('pid=42','pid=43'),collect_known=True)),2)
 if __name__=='__main__':unittest.main()

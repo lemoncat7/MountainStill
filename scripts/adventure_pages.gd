@@ -182,6 +182,25 @@ static func _open_realm_link(h,id:String,generation:int):
 	if str(chosen.get("id",""))!=id or not _needs_realm_link(h,chosen,h.state.stage_status()):return
 	h.set_meta("ink_journal_tab","practice");h._toggle_drawer("practice")
 
+## After a defeat, make an already-owned empty-slot armor item discoverable.
+## Inventory order is intentional: this is a navigation aid, not a best-build score.
+static func _defeat_armor_candidate(h,status:Dictionary) -> Dictionary:
+	if h.encounter_active or bool(status.get("active",false)) or not bool(status.get("failed",false)):return {}
+	for item in h.state.inventory:
+		var slot:String=str(item.get("slot",""))
+		if slot not in ["head","chest","legs","feet"] or int(item.get("defense",0))<=0:continue
+		if h.state.gear.equipped_item(slot).is_empty():return item
+	return {}
+
+static func _open_defeat_armor(h,id:int,generation:int):
+	if h.drawer_name!="wardrobe" or h.wardrobe_tab!="expedition" or h.drawer_generation!=generation:return
+	if h.closing or h.practice_session!=null or h.get_meta("update_transaction",false):return
+	var current:Dictionary=_defeat_armor_candidate(h,h.state.stage_status())
+	if int(current.get("id",-1))!=id:return
+	if not h.InkPages.select_received_equipment(h,{"item":current}):return
+	h.wardrobe_tab="equipment"
+	h.InkPages.EquipmentComparison.open(h)
+
 static func build_expedition(h,x:float,y:float):
 	var status:Dictionary=h.state.stage_status()
 	var rows:Array=h.state.stage_rows()
@@ -215,7 +234,14 @@ static func build_expedition(h,x:float,y:float):
 	var depart:Button=button(h,"depart_stage",label,Rect2(x,y+237,202,30),func():_depart(h,retreat_run_id),hint,true)
 	depart.disabled=not h._can_retreat_encounter() if h.encounter_active else (h.paused or (not bool(status.get("paused",false)) and not bool(chosen.get("unlocked",false))))
 	if h.InkPages.CraftSupply.has_return(h):h.InkPages.CraftSupply.build_return(h,Rect2(x+225,y+240,119,27))
-	else:button(h,"expedition_gear","整理衣冠 ↗",Rect2(x+225,y+240,119,27),func():h.wardrobe_tab="equipment";h._refresh_drawer(),"穿上已拥有的装备，或用草露淬炼旧物")
+	else:
+		var armor:Dictionary=_defeat_armor_candidate(h,status)
+		if armor.is_empty():
+			button(h,"expedition_gear","整理衣冠 ↗",Rect2(x+225,y+240,119,27),func():h.wardrobe_tab="equipment";h._refresh_drawer(),"穿上已拥有的装备，或用草露淬炼旧物")
+		else:
+			var armor_id:int=int(armor.id)
+			var armor_generation:int=h.drawer_generation
+			button(h,"expedition_gear","空位防具 ↗",Rect2(x+225,y+240,119,27),func():_open_defeat_armor(h,armor_id,armor_generation),"已有「%s」可填补空着的%s。\n查看当前与候选属性；只打开比较，不自动穿戴或出发。"%[str(armor.name),str(h.InkPages.SLOT_NAMES.get(str(armor.slot),"部位"))])
 	if _needs_realm_link(h,chosen,status):
 		var realm_chapter:String=str(chosen.id)
 		var realm_generation:int=h.drawer_generation

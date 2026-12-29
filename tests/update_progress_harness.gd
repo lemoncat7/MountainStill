@@ -86,7 +86,7 @@ func run():
   write_json(case_dir+"/baseline.json",snap())
   await open_panel()
   var p=game.update_panel
-  for idx in [0,1]:
+  for idx in ([0] if OS.get_environment("MOUNTAIN_QA_STABLE_ONLY")=="1" else [0,1]):
    if idx==1:
     await click(p.selector)
     await tap(KEY_DOWN,p.selector.get_popup())

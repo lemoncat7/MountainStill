@@ -1511,7 +1511,11 @@ func _update_encounter(delta:float):
 	if not encounter_active or meditation_amount>.02:return
 	encounter_phase_age+=delta
 	if encounter_phase=="prepare_portal":
-		encounter_phase="teleport_out";encounter_phase_age=0.0;return
+		encounter_phase="teleport_out";encounter_phase_age=0.0
+		# The scene draws the projection as soon as this phase becomes active.
+		# Initialize it now, before its first draw, rather than exposing the
+		# disabled viewport's empty texture until the next process frame.
+		_update_portal(0.0);return
 	if _portal_active():_update_portal(delta);return
 	if encounter_phase=="opportunity":
 		if not bool(state.stage_status().get("opportunity_pending",false)):

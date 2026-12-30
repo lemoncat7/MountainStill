@@ -50,6 +50,9 @@ func run() -> void:
 	advance(0.3)
 	check(scene.character_x == 520.0, "Seated actor never slides toward a portal")
 	until(func(): return scene.encounter_phase == "teleport_out", 2.0, "Actor stands before portal begins")
+	check(scene.portal_viewport.render_target_update_mode == SubViewport.UPDATE_ALWAYS, "First outgoing frame has an enabled equipped actor projection")
+	check(scene.encounter_phase_age == 0.0 and scene.portal_dissolve == 0.0, "Projection initialization does not advance the departure clock or hide the actor")
+	check(scene.portal_material.get_shader_parameter("dissolve") == 0.0 and scene.character_x == 520.0, "First projection begins visible at the unchanged courtyard anchor")
 	advance(0.8)
 	check(scene.portal_dissolve > 0.2, "Equipped actor pixels dissolve progressively")
 	var age: float = scene.encounter_phase_age
@@ -95,6 +98,11 @@ func run() -> void:
 	check(scene.encounter_phase == "teleport_home_in" and scene.world_route.is_empty(), "Preparation cancellation stays in courtyard")
 	until(func(): return not scene.encounter_active, 5.0, "Early cancellation settles without destination flash")
 	check(scene.world_route.is_empty() and scene.character_x == 520.0 and scene.state.total_victories == 0, "Early cancellation neither moves anchor nor starts fight")
+	# A completed trip leaves the viewport disabled; a later departure must
+	# prepare a fresh visible projection as well, without reusing its old mask.
+	scene._start_encounter()
+	until(func(): return scene.encounter_phase == "teleport_out", 2.0, "Repeated departure reaches outgoing portal")
+	check(scene.portal_viewport.render_target_update_mode == SubViewport.UPDATE_ALWAYS and scene.portal_dissolve == 0.0, "Repeated departure resets projection before first draw")
 	scene.queue_free()
 	await process_frame
 	await process_frame

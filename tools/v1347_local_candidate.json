@@ -1,0 +1,37 @@
+[
+  {
+    "name": "MountainStill-v1.3.47-Windows-x86_64.zip",
+    "size": 114668698,
+    "sha256": "eec07859a706b9cff4b031879ab88f4127f66d633ac254371eff445fcf492848"
+  },
+  {
+    "name": "MountainStill-v1.3.47-macOS-Universal.zip",
+    "size": 141399568,
+    "sha256": "c916d9dbb9992ebcd0e6b2233252eed823ffa5f25dbd7c82639be0e110fc8430"
+  },
+  {
+    "name": "MountainStill-v1.3.47-Public-Source.zip",
+    "size": 156640195,
+    "sha256": "49693c7c91d4bbac2abdcda48949bfab1a118b831fde9df842d27bc4b9320c43"
+  },
+  {
+    "name": "MountainStill-windows.pck",
+    "size": 78545844,
+    "sha256": "c4a8ff3f5c9e88318579cf4680a5b49503dc8a86323f40d9ad9d34db96a367c1"
+  },
+  {
+    "name": "MountainStill-macos.pck",
+    "size": 78545844,
+    "sha256": "c4a8ff3f5c9e88318579cf4680a5b49503dc8a86323f40d9ad9d34db96a367c1"
+  },
+  {
+    "name": "MountainStill-update.json",
+    "size": 572,
+    "sha256": "077d9edbe77b9577eda40cec583559bba5684ccb15b6873583e324b4a8c3150a"
+  },
+  {
+    "name": "SHA256SUMS.txt",
+    "size": 595,
+    "sha256": "bc0c3fb17488ab13f657a7018da57ccf722d2bed3a100310e450293a596f6395"
+  }
+]
